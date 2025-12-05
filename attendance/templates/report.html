@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="report-container">
+    <h3>Attendance Report</h3>
+
+    {% if user.is_authenticated %}
+    <div style="margin-bottom: 1rem;">
+        <a href="{% url 'export_report' %}" class="btn btn-secondary">Download Excel</a>
+    </div>
+    {% endif %}
+
+    <table class="styled-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Student</th>
+                <th>Subject</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in records %}
+            <tr>
+                <td>{{ record.date }}</td>
+                <td>{{ record.student.name }}</td>
+                <td>{{ record.subject.name }}</td>
+                <td class="{% if record.status == 'P' %}status-present{% else %}status-absent{% endif %}">
+                    {{ record.status }}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" class="no-data">No records available.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

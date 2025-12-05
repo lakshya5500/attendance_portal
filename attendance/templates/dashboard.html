@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-container">
+    <h3>Your Assigned Subjects</h3>
+
+    {% if subjects %}
+        <ul class="subject-list">
+            {% for subject in subjects %}
+                <li class="subject-item">
+                    <span class="subject-name">{{ subject.name }}</span>
+                    <a href="{% url 'mark_attendance' subject.id %}" class="btn btn-primary">Mark Attendance</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="no-data">No subjects assigned.</p>
+    {% endif %}
+</div>
+{% endblock %}
