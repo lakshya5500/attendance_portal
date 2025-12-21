@@ -1,12 +1,165 @@
 {% extends "base.html" %}
 
+{% block title %}Login - Attendance Portal{% endblock %}
+
 {% block content %}
-<div class="login-container">
-    <h3>Login</h3>
-    <form method="post" class="login-form">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit" class="btn btn-primary">Login</button>
-    </form>
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg">
+                <div class="card-body p-5">
+                    <h2 class="text-center mb-4">Attendance Portal</h2>
+                    <h4 class="text-center mb-4 text-muted">Login</h4>
+
+                    {% if messages %}
+                        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                            {% for message in messages %}
+                                <strong>{{ message }}</strong><br>
+                            {% endfor %}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endif %}
+
+                    <form method="post" class="login-form">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" name="username" value="{{ username }}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="user_type" class="form-label">Login As</label>
+                            <select class="form-select" id="user_type" name="user_type" required onchange="toggleCaptcha()">
+                                <option value="">-- Select User Type --</option>
+                                <option value="admin" {% if user_type == 'admin' %}selected{% endif %}>Admin / Faculty</option>
+                                <option value="student" {% if user_type == 'student' %}selected{% endif %}>Student</option>
+                            </select>
+                        </div>
+
+                        <!-- CAPTCHA Field - Only for Student Login -->
+                        <div class="mb-3" id="captcha-section" style="display: none;">
+                            <label class="form-label">
+                                <i class="fas fa-shield-alt"></i> Security Code
+                                <button type="button" class="btn btn-sm btn-link" onclick="refreshCaptcha()" title="Generate new code">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                            </label>
+
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="captcha-display p-3 bg-light border rounded text-center mb-2">
+                                        <code style="font-size: 2rem; font-weight: bold; letter-spacing: 10px;" id="captcha-code">{{ captcha }}</code>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <button type="button" class="btn btn-outline-secondary w-100 h-100" onclick="refreshCaptcha()" title="Generate new code">
+                                        <i class="fas fa-sync-alt"></i> New
+                                    </button>
+                                </div>
+                            </div>
+
+                            <input type="text" class="form-control form-control-lg text-center" id="captcha" name="captcha"
+                                   placeholder="Enter code above" maxlength="4" style="letter-spacing: 5px;" required>
+                            <small class="text-muted">Enter the 4-character code (Letters & Numbers)</small>
+
+                            {% if captcha_error %}
+                                <div class="alert alert-danger mt-2 small">
+                                    <i class="fas fa-exclamation-circle"></i> Incorrect code. Please try again.
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">Login</button>
+                        </div>
+                    </form>
+
+                    <p class="text-center text-muted small mt-3">
+                        For demonstration:<br>
+                        <strong>Admin:</strong> admin / password123<br>
+                        <strong>Student:</strong> student / password123
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+<style>
+    .login-container {
+        max-width: 400px;
+        margin: 50px auto;
+    }
+    .card {
+        border-radius: 10px;
+    }
+    .captcha-display {
+        background-color: #f0f0f0;
+        border: 2px dashed #007bff;
+        font-family: 'Courier New', monospace;
+    }
+</style>
+
+<script>
+    // Toggle CAPTCHA field visibility based on user type
+    function toggleCaptcha() {
+        const userType = document.getElementById('user_type').value;
+        const captchaSection = document.getElementById('captcha-section');
+        const captchaInput = document.getElementById('captcha');
+
+        if (userType === 'student') {
+            captchaSection.style.display = 'block';
+            captchaInput.required = true;
+            captchaInput.focus();
+        } else {
+            captchaSection.style.display = 'none';
+            captchaInput.required = false;
+            captchaInput.value = '';
+        }
+    }
+
+    // Refresh CAPTCHA (this will reload the page to get new CAPTCHA from server)
+    function refreshCaptcha() {
+        // Create hidden form to refresh CAPTCHA
+        const form = document.createElement('form');
+        form.method = 'GET';
+        form.action = '{% url "login" %}';
+        document.body.appendChild(form);
+        form.submit();
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        toggleCaptcha();
+
+        // Clear CAPTCHA input field on focus
+        const captchaInput = document.getElementById('captcha');
+        if (captchaInput) {
+            captchaInput.addEventListener('focus', function() {
+                this.style.textTransform = 'uppercase';
+            });
+        }
+    });
+
+    // Prevent form submission if CAPTCHA is empty for student
+    document.querySelector('.login-form').addEventListener('submit', function(e) {
+        const userType = document.getElementById('user_type').value;
+        const captchaInput = document.getElementById('captcha');
+
+        if (userType === 'student') {
+            if (!captchaInput.value || captchaInput.value.trim() === '') {
+                e.preventDefault();
+                alert('Please enter the security code');
+                captchaInput.focus();
+                return false;
+            }
+        }
+    });
+</script>
 {% endblock %}

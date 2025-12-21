@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}Mark Attendance - Attendance Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    {% if messages %}
+        <div class="alert alert-dismissible fade show" role="alert">
+            {% for message in messages %}
+                {% if message.tags == 'success' %}
+                    <div class="alert alert-success">
+                        <strong><i class="fas fa-check-circle"></i> Success!</strong> {{ message }}
+                    </div>
+                {% elif message.tags == 'error' %}
+                    <div class="alert alert-danger">
+                        <strong><i class="fas fa-exclamation-circle"></i> Error!</strong> {{ message }}
+                    </div>
+                {% elif message.tags == 'warning' %}
+                    <div class="alert alert-warning">
+                        <strong><i class="fas fa-exclamation-triangle"></i> Warning!</strong> {{ message }}
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <strong><i class="fas fa-info-circle"></i> Info!</strong> {{ message }}
+                    </div>
+                {% endif %}
+            {% endfor %}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endif %}
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="display-5"><i class="fas fa-check-square"></i> Mark Your Attendance</h1>
+            <p class="text-muted">Self-mark your attendance for the subjects you are enrolled in</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-edit"></i> Attendance Form</h5>
+                </div>
+                <div class="card-body">
+                    {% if subjects %}
+                        <form method="POST" class="needs-validation">
+                            {% csrf_token %}
+
+                            <div class="mb-3">
+                                <label for="subject" class="form-label"><strong>Select Subject <span class="text-danger">*</span></strong></label>
+                                <select class="form-select form-select-lg" id="subject" name="subject" required>
+                                    <option value="">-- Choose a Subject --</option>
+                                    {% for subject in subjects %}
+                                        <option value="{{ subject.id }}">
+                                            {{ subject.code }} - {{ subject.name }} ({{ subject.class_name }})
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                                <div class="invalid-feedback">
+                                    Please select a subject.
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="date" class="form-label"><strong>Date <span class="text-danger">*</span></strong></label>
+                                <input type="date" class="form-control form-control-lg" id="date" name="date" value="{{ today }}" required>
+                                <small class="text-muted">Default is today. You can select a past date if needed.</small>
+                                <div class="invalid-feedback">
+                                    Please select a date.
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label"><strong>Attendance Status <span class="text-danger">*</span></strong></label>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-check form-check-lg">
+                                            <input class="form-check-input" type="radio" name="status" id="present" value="present" checked>
+                                            <label class="form-check-label" for="present">
+                                                <span class="badge bg-success me-2"><i class="fas fa-check"></i> Present</span>
+                                                Mark yourself as present for this class
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-check form-check-lg">
+                                            <input class="form-check-input" type="radio" name="status" id="absent" value="absent">
+                                            <label class="form-check-label" for="absent">
+                                                <span class="badge bg-danger me-2"><i class="fas fa-times"></i> Absent</span>
+                                                Mark yourself as absent for this class
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a href="{% url 'student_dashboard' %}" class="btn btn-secondary btn-lg">
+                                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                                </a>
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-save"></i> Mark Attendance
+                                </button>
+                            </div>
+                        </form>
+                    {% else %}
+                        <div class="alert alert-warning" role="alert">
+                            <i class="fas fa-exclamation-triangle"></i> <strong>No subjects found!</strong>
+                            <p>You are not enrolled in any subjects yet. Please contact your administrator.</p>
+                        </div>
+                        <a href="{% url 'student_dashboard' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Dashboard
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Instructions Card -->
+            <div class="card mt-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-question-circle"></i> Instructions</h5>
+                </div>
+                <div class="card-body">
+                    <ol>
+                        <li>Select the subject for which you want to mark attendance</li>
+                        <li>Choose the date (default is today)</li>
+                        <li>Select your attendance status (Present or Absent)</li>
+                        <li>Click "Mark Attendance" to save</li>
+                        <li>You will see a confirmation message</li>
+                        <li>Each subject-date combination can only be marked once</li>
+                    </ol>
+                    <p class="text-muted mt-3">
+                        <i class="fas fa-info-circle"></i> <strong>Note:</strong> Once you mark attendance for a subject on a particular date, you cannot change it. Please ensure the information is correct before submitting.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        border: none;
+        margin-bottom: 20px;
+    }
+
+    .card-header {
+        border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .form-check {
+        padding: 1rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-check:hover {
+        border-color: #007bff;
+        background-color: #f8f9fa;
+    }
+
+    .form-check-input:checked ~ .form-check-label {
+        font-weight: 600;
+    }
+
+    .btn-lg {
+        padding: 0.75rem 1.5rem;
+        font-size: 1.1rem;
+    }
+
+    .form-control-lg, .form-select-lg {
+        font-size: 1.05rem;
+    }
+
+    .display-5 {
+        color: #007bff;
+        margin-bottom: 0.5rem;
+    }
+
+    .badge {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.9rem;
+    }
+
+    .text-danger {
+        color: #dc3545;
+    }
+</style>
+
+<script>
+    // Bootstrap form validation
+    (function () {
+        'use strict';
+        window.addEventListener('load', function () {
+            var forms = document.querySelectorAll('.needs-validation');
+            Array.prototype.slice.call(forms).forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        }, false);
+    }());
+</script>
+{% endblock %}
+

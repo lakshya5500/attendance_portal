@@ -25,7 +25,7 @@ nav {
 }
 
 nav a {
-    color: white;
+    color: #fff;
     margin: 0 15px;
     text-decoration: none;
     font-weight: bold;
@@ -35,8 +35,20 @@ nav a:hover {
     color: #ffc107;
 }
 
-/* Forms */
-form {
+/* Make all direct children of nav inline and transparent */
+nav > * {
+    display: inline-block;
+    vertical-align: middle;
+    background: transparent;
+    margin: 0 8px;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+    color: #fff;
+}
+
+/* Forms - scoped to specific form classes to avoid styling other forms */
+form.login-form, form.attendance-form {
     max-width: 400px;
     margin: 30px auto;
     background: white;
@@ -45,7 +57,7 @@ form {
     box-shadow: 0px 2px 10px rgba(0,0,0,0.1);
 }
 
-form button {
+form.login-form button, form.attendance-form button {
     background-color: #28a745;
     color: white;
     padding: 10px;
@@ -55,9 +67,26 @@ form button {
     cursor: pointer;
 }
 
-form button:hover {
+form.login-form button:hover, form.attendance-form button:hover {
     background-color: #218838;
 }
 
-/* Content Block */
-{% raw %} {% block content %} {% endblock %} {% endraw %}
+/* Fix: prevent global form styles from affecting nav logout form */
+nav form {
+    display: inline; /* keep logout form inline with nav links */
+    margin: 0; /* remove centered margin */
+    background: transparent; /* don't show white box */
+    padding: 0; /* no extra padding */
+    border: none; /* no border */
+    box-shadow: none; /* remove box shadow */
+    max-width: none; /* don't constrain width */
+    vertical-align: middle; /* align with links */
+}
+
+/* Reduce the margin/spacing of hr and main content so nav isn't obscured */
+hr {
+    margin-top: 0;
+    border: none;
+    height: 6px;
+    background: #333;
+}

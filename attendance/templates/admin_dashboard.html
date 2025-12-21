@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Attendance Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    {% if messages %}
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            {% for message in messages %}
+                <strong>{{ message }}</strong><br>
+            {% endfor %}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endif %}
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1 class="display-5">Admin Dashboard</h1>
+            {% if faculty %}
+                <p class="text-muted">Welcome, <strong>{{ faculty.name }}</strong> ({{ faculty.employee_id }})</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Statistics Row -->
+    {% if faculty %}
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Total Subjects</h5>
+                    <h2>{{ total_subjects }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Total Students</h5>
+                    <h2>{{ total_students }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Attendance Records</h5>
+                    <h2>{{ attendance_records }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Department</h5>
+                    <p class="card-text">{{ faculty.department }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subjects Section -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">My Subjects</h5>
+                </div>
+                <div class="card-body">
+                    {% if subjects %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Subject Code</th>
+                                        <th>Subject Name</th>
+                                        <th>Class</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for subject in subjects %}
+                                    <tr>
+                                        <td><strong>{{ subject.code }}</strong></td>
+                                        <td>{{ subject.name }}</td>
+                                        <td>{{ subject.class_name }}</td>
+                                        <td>
+                                            <a href="{% url 'mark_attendance' subject.id %}" class="btn btn-sm btn-info" title="Mark Attendance">
+                                                <i class="fas fa-check-circle"></i> Mark Attendance
+                                            </a>
+                                            <a href="{% url 'view_attendance' subject.id %}" class="btn btn-sm btn-secondary" title="View Records">
+                                                <i class="fas fa-list"></i> View Records
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No subjects assigned yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <a href="{% url 'export_report' %}" class="btn btn-success btn-lg me-2">
+                <i class="fas fa-download"></i> Export Attendance Report
+            </a>
+            <a href="{% url 'logout' %}" class="btn btn-danger btn-lg">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </div>
+    {% else %}
+        <div class="alert alert-danger">{{ message }}</div>
+    {% endif %}
+</div>
+
+<style>
+    .card {
+        border-radius: 8px;
+        border: none;
+        margin-bottom: 20px;
+    }
+    .card-header {
+        border-radius: 8px 8px 0 0;
+    }
+    .btn {
+        border-radius: 5px;
+    }
+    h1 {
+        font-weight: 600;
+        color: #333;
+    }
+</style>
+{% endblock %}
+
